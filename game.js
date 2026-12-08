@@ -213,10 +213,11 @@ function updateRearWarning() {
     return;
   }
 
-  const laneNames = ["LEFT LANE", "CENTER LANE", "RIGHT LANE"];
-  const arrows = ["↙", "▼", "↘"];
-  rearWarningTextEl.textContent = `CAR BEHIND (${laneNames[nearestRear.lane]})`;
-  rearWarningArrowEl.textContent = arrows[nearestRear.lane];
+  const lanePos = project(LANES[nearestRear.lane], 0, 4.5);
+  const clampedX = Math.max(110, Math.min(canvas.width - 110, lanePos.x));
+  rearWarningEl.style.left = `${clampedX}px`;
+  rearWarningTextEl.textContent = "CAR BEHIND!";
+  rearWarningArrowEl.textContent = "▼";
   rearWarningEl.classList.remove("hidden");
 }
 
@@ -370,6 +371,25 @@ function drawRoad() {
   ctx.moveTo(farR.x, farR.y);
   ctx.lineTo(nearR.x, nearR.y);
   ctx.stroke();
+
+  // Highlight lane if a car is approaching from behind
+  for (const e of state.entities) {
+    if (e.type === "rearCar" && e.z < 7) {
+      const halfLane = CONFIG.laneWidth * 0.46;
+      const nL = project(LANES[e.lane] - halfLane, 0, 2);
+      const nR = project(LANES[e.lane] + halfLane, 0, 2);
+      const fL = project(LANES[e.lane] - halfLane, 0, 28);
+      const fR = project(LANES[e.lane] + halfLane, 0, 28);
+      ctx.fillStyle = "rgba(244, 63, 94, 0.22)";
+      ctx.beginPath();
+      ctx.moveTo(fL.x, fL.y);
+      ctx.lineTo(fR.x, fR.y);
+      ctx.lineTo(nR.x, nR.y);
+      ctx.lineTo(nL.x, nL.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
 
   // Dashed lane lines
   for (let z = 3; z < CONFIG.maxDrawDistance; z += 10) {
