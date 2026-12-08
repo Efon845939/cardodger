@@ -516,6 +516,7 @@ function moveLane(dir) {
 window.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") moveLane(-1);
   if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") moveLane(1);
+  if (e.key === "r" || e.key === "R") resetGame();
   if (e.key === " " && !state.running) resetGame();
   // TODO (my code): Add manual jump or nitro key here
 });
